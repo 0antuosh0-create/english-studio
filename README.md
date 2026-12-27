@@ -2,7 +2,8 @@
 
 A calm, textbook-inspired bilingual English learning application and tutor workspace built for **Persian-speaking adult beginners** (CEFR **Pre-A1 → B1**).
 
-- **Live Website (GitHub Pages):** [https://0antuosh0-create.github.io/english-studio/](https://0antuosh0-create.github.io/english-studio/)
+- **Live App (No Login Required):** [https://0antuosh0-create.github.io/english-studio/app/](https://0antuosh0-create.github.io/english-studio/app/)
+- **Landing Page (GitHub Pages):** [https://0antuosh0-create.github.io/english-studio/](https://0antuosh0-create.github.io/english-studio/)
 - **Release (`v5.2.0`):** [https://github.com/0antuosh0-create/english-studio/releases/tag/v5.2.0](https://github.com/0antuosh0-create/english-studio/releases/tag/v5.2.0)
 
 <p align="center">
@@ -34,46 +35,26 @@ English Studio pairs a distraction-free **Student Workspace** with a local **Tea
 
 | Component | Purpose | Hosting |
 | --- | --- | --- |
-| `docs/` | Public product landing page with real screenshots & local setup instructions | Static (GitHub Pages) |
-| `src/` | Complete React 19 + TypeScript + Tailwind CSS v4 frontend (Student, Practice, Teacher UIs, curriculum, teacher notes & answer keys) | Public source / Local build (`npm run build`) |
-| `server/` | Zero-dependency Node.js HTTP server (`authServer.mjs`) using native `crypto.argon2Sync` Argon2id hashing, `HttpOnly`/`SameSite=Strict` cookies, rate limiting, and password rotation | Local (`npm start`; `server/.teacher-hash` is git-ignored) |
+| `docs/` | Public GitHub Pages landing page (`./`) + live static application (`./app/`) | Public static (GitHub Pages) |
+| `src/` | Complete React 19 + TypeScript + Tailwind CSS v4 frontend (Student, Practice V2, and Teacher Workspaces — no authentication required) | Public source / Static build |
 
-**Security note:** Actual credentials (`server/.teacher-hash`, real passwords, `.env*`, API keys, and tokens) are never committed to this repository. Note that the included Teacher Sign In gate is intended as a basic local access barrier when running `npm start`—not cryptographic confidentiality against someone reading this public repository.
+**Open access:** All authentication, login screens, passwords, and backend server requirements have been removed. Both **Student Workspace** and **Teacher Workspace** open immediately in the browser for anyone visiting the live site. Progress, notes, and writing drafts are saved locally in each visitor's browser `localStorage`.
 
 ## Quick Start (Local)
 
-Requires **Node.js v26+** (built-in `crypto.argon2Sync`, no extra auth dependencies).
-
 ```powershell
-# 1. Install & build
+# Install & run locally with hot reload
 npm install
+npm run dev
+
+# Or build the self-contained single-file production app (dist/index.html)
 npm run build
-
-# 2. Set your own teacher password (first time only) and start
-$env:TEACHER_PASSWORD="YourChosenPassword"
-npm start
 ```
-
-Open **`http://localhost:8787`**:
-- Students land directly on **Course Home** (no password required).
-- Click **Teacher** to sign in. Once authenticated, open **Teacher password → Change password** to update your password anytime; the new Argon2id hash persists atomically to `server/.teacher-hash` (git-ignored).
-
-To avoid putting a plaintext password in your shell history, generate a hash first:
-
-```powershell
-node server/setup-password.mjs
-$env:TEACHER_PASSWORD_HASH="argon2id$..."
-npm start
-```
-
-### Development Mode
-
-Run `npm start` in one terminal and `npm run dev` in a second terminal. `vite.config.ts` proxies `/api/*` automatically to `http://127.0.0.1:8787`.
 
 ### Running Tests
 
 ```powershell
-node --test tests/practice.test.ts tests/auth.test.mjs
+node --test tests/practice.test.ts
 ```
 
 ## Release Notes
@@ -82,7 +63,7 @@ See [RELEASE_NOTES_V5.2.md](./RELEASE_NOTES_V5.2.md) for the full `v5.2.0` chang
 
 ## Known Limitations
 
-- Static hosting (GitHub Pages) serves only the public `docs/` landing page — it cannot run `server/authServer.mjs`.
-- Sessions and login rate-limit counters are stored in memory and reset on server restart (`server/.teacher-hash` persists).
+- Progress, quiz scores, writing drafts, and teacher notes are stored per-browser in `localStorage` (no cloud sync database).
+- BroadcastChannel dual-window sync works across tabs/windows in the same browser profile on the same origin.
 - `tsc` is not bundled in `node_modules/.bin`; validation uses Vite builds, `node --test`, and Playwright runtime checks.
 - No open-source license has been selected yet; add a `LICENSE` file before allowing third-party redistribution.

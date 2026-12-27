@@ -29,7 +29,7 @@
           <a href="#install">Install</a>
           <a href="https://github.com/0antuosh0-create/english-studio" target="_blank" rel="noopener">GitHub</a>
         </nav>
-        <a href="#install" class="header-cta">Run locally</a>
+        <a href="./app/" class="header-cta">Open live app</a>
       </div>
     </header>
 
@@ -44,21 +44,23 @@
               <p class="lead">
                 A calm, textbook-inspired English learning application designed for
                 Persian-speaking adult beginners. Built with 42 focused slide-based grammar
-                lessons, instant-feedback practice packs, printable vector PDFs, and a local
-                instructor workspace.
+                lessons, instant-feedback practice packs, printable vector PDFs, and a full
+                instructor workspace — open online with no login required.
               </p>
               <p class="lead-fa fa">
                 دوره‌ی منظم ۴۲ درس انگلیسی از سطح Pre-A1 تا B1 برای بزرگسالان فارسی‌زبان — با
-                اسلایدهای گام‌به‌گام، تمرین‌های هدفمند، فایل‌های PDF چاپی و پنل مدرس برای اجرای محلی.
+                اسلایدهای گام‌به‌گام، تمرین‌های هدفمند، فایل‌های PDF چاپی و پنل مدرس، همین حالا
+                به‌صورت آنلاین و بدون نیاز به رمز عبور در دسترس است.
               </p>
               <div class="hero-actions">
-                <a href="#install" class="btn btn-primary">Local installation guide</a>
+                <a href="./app/" class="btn btn-primary">Open Live App</a>
                 <a href="https://github.com/0antuosh0-create/english-studio" target="_blank" rel="noopener" class="btn btn-secondary">GitHub Repository</a>
                 <a href="https://github.com/0antuosh0-create/english-studio/releases/tag/v5.2.0" target="_blank" rel="noopener" class="btn btn-secondary">Download v5.2.0 PDFs</a>
               </div>
               <p class="hero-note">
-                <strong>Public showcase site:</strong> This page documents the product safely.
-                No teacher scripts, answer keys, or login endpoints are hosted on GitHub Pages.
+                <strong>Fully open &amp; static:</strong> Both the Student Workspace and Teacher
+                Workspace run directly in your browser with zero sign-in, zero password, and zero
+                backend server.
               </p>
             </div>
 
@@ -332,21 +334,21 @@
         <div class="wrap split split-reverse">
           <div class="shot-frame">
             <img
-              src="./assets/screenshots/teacher-login-desktop.png"
-              alt="English Studio Teacher Sign In screen with accessible password field and Show/Hide toggle"
+              src="./assets/screenshots/teacher-workspace-desktop.png"
+              alt="English Studio Teacher Workspace showing pacing timeline, exercise switches, and private notes"
             />
             <div class="shot-caption">
-              <span>Teacher Sign In — Local Argon2id gate</span>
-              <span>Show / Hide toggle</span>
+              <span>Teacher Workspace — Open access</span>
+              <span>No login required</span>
             </div>
           </div>
           <div>
-            <span class="kicker kicker-amber">Local Instructor Console</span>
-            <h2>Teacher Workspace with a local password gate</h2>
+            <span class="kicker kicker-amber">Instructor Console</span>
+            <h2>Teacher Workspace — opens directly with no password</h2>
             <p class="lead">
-              When running locally with Node.js (<code>npm start</code>), instructors get a
-              private console to drive a synchronized student screen, toggle exercise types, read
-              Persian teaching notes, review quiz scores, and change their password anytime.
+              Switch straight into the Teacher Workspace anytime to drive a synchronized student
+              presentation window, toggle exercise types, read Persian teaching notes, review
+              quiz scores, and export all PDF workbooks and answer keys.
             </p>
             <ul class="feature-list">
               <li>
@@ -354,19 +356,16 @@
                 <span>BroadcastChannel keeps a separate Student presentation window in step.</span>
               </li>
               <li>
-                <strong>Argon2id Auth</strong>
-                <span>Built on Node.js native <code>crypto.argon2Sync</code> with HttpOnly cookies and rate limiting.</span>
+                <strong>Zero Sign-In</strong>
+                <span>All teaching guides, scripts, and answer keys are immediately accessible.</span>
               </li>
               <li>
-                <strong>Password Management</strong>
-                <span>Update passwords inside the workspace; persists atomically to <code>server/.teacher-hash</code>.</span>
+                <strong>Dual-Window Mode</strong>
+                <span>Use <em>Open student window</em> to project a clean student-only view during class.</span>
               </li>
             </ul>
-            <div class="notice">
-              <strong>Important Hosting Note:</strong> GitHub Pages only serves static files and
-              does not run Node.js authentication. The Teacher Workspace and private answer keys
-              are intentionally <strong>not</strong> deployed on this public website and require
-              running English Studio locally.
+            <div class="hero-actions">
+              <a href="./app/" class="btn btn-primary">Launch English Studio</a>
             </div>
           </div>
         </div>
@@ -443,11 +442,11 @@
           <div class="stack-grid">
             <div class="stack-card">
               <h3>Frontend</h3>
-              <p>React 19, TypeScript, Vite 7, Tailwind CSS v4, Lucide icons, and local variable fonts (Fraunces, Plus Jakarta Sans, Vazirmatn).</p>
+              <p>React 19, TypeScript, Vite 7, Tailwind CSS v4, Lucide icons, and bundled offline variable fonts (Fraunces, Plus Jakarta Sans, Vazirmatn).</p>
             </div>
             <div class="stack-card">
-              <h3>Local Auth Server</h3>
-              <p>Zero-dependency Node.js HTTP server (<code>server/authServer.mjs</code>) using native <code>crypto.argon2Sync</code>, HttpOnly SameSite=Strict cookies, and per-IP rate limiting.</p>
+              <h3>Static Hosting</h3>
+              <p>Self-contained single-file production build deployed directly on GitHub Pages — zero authentication backend or database required.</p>
             </div>
             <div class="stack-card">
               <h3>PDF &amp; Storage</h3>
@@ -461,24 +460,24 @@
                 <tr>
                   <th>Surface</th>
                   <th>Access</th>
-                  <th>Notes</th>
+                  <th>URL / Notes</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>This Website (GitHub Pages)</strong></td>
-                  <td><span class="badge badge-public">Public Static</span></td>
-                  <td>Product overview, real screenshots, architecture, and local setup instructions. No teacher data or credentials.</td>
+                  <td><strong>Live Application</strong></td>
+                  <td><span class="badge badge-public">Open Public</span></td>
+                  <td><code>./app/</code> — Complete Student, Practice V2, and Teacher Workspaces. No sign-in required.</td>
                 </tr>
                 <tr>
-                  <td><strong>Student Workspace</strong></td>
-                  <td><span class="badge badge-public">No Sign-In</span></td>
-                  <td>All 42 grammar slide decks, 88 vocabulary cards, Practice V2 packs, skills sections, and student PDFs.</td>
+                  <td><strong>Landing Page</strong></td>
+                  <td><span class="badge badge-public">Open Public</span></td>
+                  <td><code>./</code> — Overview, slide preview tabs, screenshots, and local dev guide.</td>
                 </tr>
                 <tr>
-                  <td><strong>Teacher Workspace &amp; Auth Server</strong></td>
-                  <td><span class="badge badge-local">Local Only</span></td>
-                  <td>Runs on <code>localhost:8787</code> via <code>npm start</code> with a user-configured Argon2id password hash.</td>
+                  <td><strong>Progress &amp; Drafts</strong></td>
+                  <td><span class="badge badge-public">Browser Local</span></td>
+                  <td>Stored privately in each visitor's own browser <code>localStorage</code>.</td>
                 </tr>
               </tbody>
             </table>
@@ -492,32 +491,25 @@
           <div class="section-head">
             <div>
               <span class="kicker">Quick Start</span>
-              <h2>Run English Studio locally in three commands</h2>
+              <h2>Use online immediately — or run locally</h2>
               <p>
-                Requires <strong>Node.js v26+</strong> (for native <code>crypto.argon2Sync</code>).
-                In development mode, run <code>npm run dev</code> alongside <code>npm start</code>;
-                <code>/api/*</code> proxies automatically.
+                No backend server or password setup is required. Use the live app directly in
+                your browser, or clone and run locally with Vite.
               </p>
             </div>
           </div>
 
-          <pre class="code-box"><code><span class="code-comment"># 1. Install dependencies &amp; build</span>
+          <pre class="code-box"><code><span class="code-comment"># 1. Install dependencies &amp; start dev server</span>
 npm install
+npm run dev
+
+<span class="code-comment"># 2. Or build the self-contained single-file production bundle</span>
 npm run build
+<span class="code-comment"># Output: dist/index.html (works online or offline via file://)</span></code></pre>
 
-<span class="code-comment"># 2. Set your own teacher password &amp; start (PowerShell)</span>
-$env:TEACHER_PASSWORD="YourChosenPassword"
-npm start
-
-<span class="code-comment"># 3. Open in your browser</span>
-<span class="code-comment"># http://localhost:8787</span></code></pre>
-
-          <p style="margin-top: 16px; font-size: 13.5px; color: var(--ink-2)">
-            Prefer hashing the password before setting an environment variable? Run
-            <code>node server/setup-password.mjs</code> and set
-            <code>TEACHER_PASSWORD_HASH</code> instead. Once signed in, change your password
-            anytime inside <strong>Teacher Workspace → Teacher password</strong>.
-          </p>
+          <div class="hero-actions" style="margin-top: 22px">
+            <a href="./app/" class="btn btn-primary">Open Live App Now</a>
+          </div>
         </div>
       </section>
     </main>

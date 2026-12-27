@@ -27,8 +27,6 @@ import {
   FileDown,
   Lock,
   Unlock,
-  LogOut,
-  KeyRound,
   Minimize2,
   Maximize,
   NotebookPen,
@@ -131,23 +129,8 @@ type PdfDocItem = {
   file: string;
 };
 
-type AuthMode = "checking" | "server_required" | "authenticated" | "offline_local";
-
 export default function App() {
-  const [ws, setWs] = useState<Workspace>(() => {
-    if (isStudentWindow) return "student";
-    if (typeof window !== "undefined") {
-      const sp = new URLSearchParams(window.location.search);
-      if (sp.get("auth") === "required") return "teacher";
-    }
-    return "student";
-  });
-  const [authMode, setAuthMode] = useState<AuthMode>(() => {
-    if (typeof window === "undefined") return "checking";
-    return window.location.protocol === "file:" ? "offline_local" : "checking";
-  });
-  const [authConfigured, setAuthConfigured] = useState<boolean>(true);
-  const [authReachable, setAuthReachable] = useState<boolean>(true);
+  const [ws, setWs] = useState<Workspace>("student");
   const [sub, setSub] = useState<StudentSub>(() => {
     if (typeof window !== "undefined") {
       const sp = new URLSearchParams(window.location.search);
@@ -240,47 +223,6 @@ export default function App() {
   // Preload all required English + Persian font weights on startup
   useEffect(() => {
     void ensureStudioFontsLoaded();
-  }, []);
-
-  // Verify Teacher authentication session against the backend (fails closed over HTTP/HTTPS)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.location.protocol === "file:") {
-      setAuthMode("offline_local");
-      return;
-    }
-    let cancelled = false;
-    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as { authenticated?: boolean; configured?: boolean };
-        if (cancelled) return;
-        setAuthReachable(true);
-        setAuthConfigured(data.configured !== false);
-        setAuthMode(data.authenticated ? "authenticated" : "server_required");
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setAuthReachable(false);
-        setAuthConfigured(false);
-        setAuthMode("server_required");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const handleTeacherLogout = useCallback(async () => {
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-    } catch {}
-    if (typeof window !== "undefined" && window.location.protocol !== "file:") {
-      setAuthMode("server_required");
-      setWs("student");
-    }
   }, []);
 
   // BroadcastChannel setup
@@ -539,11 +481,9 @@ export default function App() {
     []
   );
 
-  // P0 PRIVACY: Student window / Student workspace / unauthenticated sessions only ever see student-safe PDFs
-  const canSeeTeacherPdfs =
-    !isStudentWindow &&
-    ws === "teacher" &&
-    (authMode === "authenticated" || authMode === "offline_local");
+  // Student presentation window (?role=student) keeps student-safe PDFs only;
+  // regular Student and Teacher workspaces have immediate open access.
+  const canSeeTeacherPdfs = !isStudentWindow && ws === "teacher";
   const visiblePdfDocs = useMemo(
     () =>
       canSeeTeacherPdfs
@@ -730,16 +670,12 @@ export default function App() {
       </header>
 
       {/* Subtle Workspace Context Strip */}
-      {ws === "teacher" && (authMode === "authenticated" || authMode === "offline_local") && (
+      {ws === "teacher" && (
         <div className="bg-amber-soft border-b border-amber/20">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-3 text-[11.5px] text-amber-dark font-semibold">
             <span className="inline-flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {authMode === "offline_local"
-                  ? "Local offline preview (file://) — run node server/authServer.mjs to enforce teacher authentication"
-                  : "Private instructor dashboard — authenticated session, hidden from the student screen"}
-              </span>
+              <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+              <span>Instructor workspace — open access, hidden from the shared student window</span>
             </span>
             {showAnswers && (
               <span className="inline-flex items-center gap-1 bg-amber text-white rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
@@ -753,27 +689,7 @@ export default function App() {
       {/* Main Content */}
       <main id="main-content" className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 py-6 sm:py-7">
         {ws === "student" && <StudentWorkspace {...studentNavProps} />}
-        {ws === "teacher" && authMode === "checking" && (
-          <div className="max-w-md mx-auto py-16 text-center text-ink-2 text-sm font-semibold">
-            Checking teacher session…
-          </div>
-        )}
-        {ws === "teacher" && authMode === "server_required" && (
-          <TeacherLoginGate
-            configured={authConfigured}
-            reachable={authReachable}
-            onAuthenticated={() => {
-              setAuthMode("authenticated");
-              try {
-                const u = new URL(window.location.href);
-                u.searchParams.delete("auth");
-                window.history.replaceState(null, "", u.toString());
-              } catch {}
-            }}
-            onBackToStudent={() => setWs("student")}
-          />
-        )}
-        {ws === "teacher" && (authMode === "authenticated" || authMode === "offline_local") && (
+        {ws === "teacher" && (
           <TeacherWorkspace
             lessonStep={lessonStep}
             setLessonStep={goToStep}
@@ -791,17 +707,15 @@ export default function App() {
             scores={scores}
             completedSteps={completedSteps}
             practiceProgress={practiceProgress}
-            authMode={authMode}
-            onLogout={handleTeacherLogout}
             onOpenLessonPractice={(id: string) => {
               setPracticeLessonId(id);
               setWs("practice");
             }}
             onExportPracticeKeyPdf={() =>
               void openPreview({
-                title: "Practice Answer Key — 42 Lessons (PRIVATE)",
-                desc: "Teacher-only answer key with objectives and misconceptions.",
-                fa: "کلید پاسخ خصوصی تمرین‌های ۴۲ درس",
+                title: "Practice Answer Key — 42 Lessons",
+                desc: "Complete answer key with objectives and misconceptions.",
+                fa: "کلید پاسخ تمرین‌های ۴۲ درس",
                 badge: "ANSWER KEY · PRIVATE",
                 color: "#A85E0B",
                 spec: () => practiceAnswerKeyHTML(),
@@ -817,10 +731,7 @@ export default function App() {
             showAnswers={showAnswers}
             setShowAnswers={setShowAnswers}
             enabled={enabled}
-            studentLocked={
-              isStudentWindow ||
-              (authMode !== "authenticated" && authMode !== "offline_local")
-            }
+            studentLocked={isStudentWindow}
             practiceProgress={practiceProgress}
             onSavePracticeAttempt={(rec: PracticeAttemptRecord) =>
               setPracticeProgress((prev) => ({ ...prev, [rec.lessonId]: rec }))
@@ -2964,459 +2875,7 @@ function BuilderInner() {
   );
 }
 
-/* ============ REUSABLE ACCESSIBLE PASSWORD FIELD ============ */
-function PasswordField({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-  autoComplete,
-  disabled = false,
-  invalid = false,
-  describedBy,
-  autoFocus = false,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (next: string) => void;
-  placeholder?: string;
-  autoComplete: string;
-  disabled?: boolean;
-  invalid?: boolean;
-  describedBy?: string;
-  autoFocus?: boolean;
-}) {
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-[12px] font-bold text-ink-2">
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          name={id}
-          type={visible ? "text" : "password"}
-          autoComplete={autoComplete}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          dir="ltr"
-          required
-          autoFocus={autoFocus}
-          disabled={disabled}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={cn(
-            "w-full min-h-[44px] rounded-xl border bg-paper pl-3.5 pr-12 py-2.5 text-[14.5px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-teal disabled:opacity-60 disabled:cursor-not-allowed transition-colors",
-            invalid ? "border-[#C94A2F]" : "border-line"
-          )}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-          aria-pressed={visible}
-          disabled={disabled}
-          className="absolute right-0 top-0 h-full min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-r-xl text-ink-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-teal disabled:opacity-50"
-        >
-          {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 /* ============ TEACHER WORKSPACE ============ */
-function TeacherLoginGate({
-  configured,
-  reachable,
-  onAuthenticated,
-  onBackToStudent,
-}: {
-  configured: boolean;
-  reachable: boolean;
-  onAuthenticated: () => void;
-  onBackToStudent: () => void;
-}) {
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    if (!password) {
-      setError("Please enter the teacher password.");
-      return;
-    }
-    if (!reachable) {
-      setError(
-        "Auth server is unreachable. Start node server/authServer.mjs to verify your password."
-      );
-      return;
-    }
-    if (!configured) {
-      setError(
-        "No teacher password is set on the server yet. Run node server/setup-password.mjs and set TEACHER_PASSWORD_HASH."
-      );
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ password }),
-      });
-      if (res.ok) {
-        setPassword("");
-        onAuthenticated();
-        return;
-      }
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(data.error || `Sign-in failed (HTTP ${res.status}).`);
-    } catch {
-      setError("Authentication server is unreachable. Start node server/authServer.mjs.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const statusId = !reachable || !configured ? "teacher-auth-status" : undefined;
-  const errorId = error ? "teacher-login-error" : undefined;
-  const describedBy = [statusId, errorId].filter(Boolean).join(" ") || undefined;
-
-  return (
-    <div className="max-w-md mx-auto py-8 sm:py-14 animate-fadeUp">
-      <div className="bg-cream border border-line/90 rounded-[22px] p-6 sm:p-8 shadow-lift space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-amber-soft text-amber-dark flex items-center justify-center shrink-0">
-            <KeyRound className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="font-display text-2xl font-bold text-ink leading-tight">
-              Teacher Sign In
-            </h1>
-            <BidiFa text="ورود به پنل مدرس" className="text-[12.5px] text-ink-3 block text-right" />
-          </div>
-        </div>
-
-        <p className="text-[13.5px] text-ink-2 leading-relaxed">
-          Student lessons, vocabulary, practice packs, and student PDFs are always public. Enter your teacher password to open the instructor workspace.
-        </p>
-
-        {!reachable && (
-          <div
-            id="teacher-auth-status"
-            className="rounded-xl bg-amber-soft border border-amber/30 px-4 py-3 text-[12.5px] text-amber-dark leading-relaxed"
-          >
-            <strong>Auth server offline.</strong> You can still type below, but sign-in requires{" "}
-            <code className="font-mono text-[11.5px] bg-cream px-1.5 py-0.5 rounded">
-              node server/authServer.mjs
-            </code>{" "}
-            to be running.
-          </div>
-        )}
-
-        {reachable && !configured && (
-          <div
-            id="teacher-auth-status"
-            className="rounded-xl bg-amber-soft border border-amber/30 px-4 py-3 text-[12.5px] text-amber-dark leading-relaxed"
-          >
-            <strong>No teacher password set on server.</strong> Generate a hash with{" "}
-            <code className="font-mono text-[11.5px] bg-cream px-1.5 py-0.5 rounded">
-              node server/setup-password.mjs
-            </code>{" "}
-            and set{" "}
-            <code className="font-mono text-[11.5px] bg-cream px-1.5 py-0.5 rounded">
-              TEACHER_PASSWORD_HASH
-            </code>
-            .
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <PasswordField
-            id="teacher-password"
-            label="Teacher password"
-            value={password}
-            onChange={(next) => {
-              setPassword(next);
-              if (error) setError("");
-            }}
-            placeholder="Enter password"
-            autoComplete="current-password"
-            disabled={busy}
-            invalid={Boolean(error)}
-            describedBy={describedBy}
-          />
-
-          {error && (
-            <div
-              id="teacher-login-error"
-              role="alert"
-              className="rounded-xl bg-[#FDF2EE] border border-[#E6B8A8] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#9C331B]"
-            >
-              {error}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <button
-              type="submit"
-              disabled={busy}
-              className="pressable flex-1 min-h-[46px] rounded-full bg-ink hover:bg-teal text-white px-5 py-2.5 text-[13.5px] font-bold disabled:opacity-50"
-            >
-              {busy ? "Signing in…" : "Unlock Teacher Workspace"}
-            </button>
-          </div>
-        </form>
-
-        <div className="pt-3 border-t border-line/70 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onBackToStudent}
-            className="pressable min-h-[40px] inline-flex items-center gap-1 text-[12.5px] font-bold text-teal-dark hover:underline whitespace-nowrap"
-          >
-            <ChevronLeft className="w-3.5 h-3.5 shrink-0" /> Back to Student Course
-          </button>
-          <span className="text-[11px] font-semibold text-ink-3 whitespace-nowrap">Argon2id</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ============ TEACHER PASSWORD MANAGEMENT ============ */
-function TeacherPasswordManager({ authMode }: { authMode: AuthMode }) {
-  const [open, setOpen] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [errorField, setErrorField] = useState<"current" | "new" | "confirm" | "pair" | null>(null);
-  const [success, setSuccess] = useState("");
-
-  const clearErr = () => {
-    if (error) {
-      setError("");
-      setErrorField(null);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    setError("");
-    setErrorField(null);
-    setSuccess("");
-
-    if (!currentPassword) {
-      setError("Enter your current password.");
-      setErrorField("current");
-      return;
-    }
-    if (newPassword.length < 8) {
-      setError("New password must be at least 8 characters long.");
-      setErrorField("new");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setError("New password and confirmation do not match.");
-      setErrorField("pair");
-      return;
-    }
-    if (newPassword === currentPassword) {
-      setError("New password must be different from your current password.");
-      setErrorField("new");
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const res = await fetch("/api/teacher/change-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-      if (!res.ok) {
-        const msg = data.error || `Could not change password (HTTP ${res.status}).`;
-        setError(msg);
-        if (res.status === 403) setErrorField("current");
-        return;
-      }
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setSuccess(
-        data.message || "Password updated. Your new password is active immediately."
-      );
-    } catch {
-      setError("Could not reach the authentication server.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="bg-cream border border-line/80 rounded-2xl p-5 sm:p-6 shadow-card space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-amber-soft text-amber-dark flex items-center justify-center shrink-0">
-            <KeyRound className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[13.5px] font-bold text-ink leading-tight">
-              Teacher password
-            </p>
-            <BidiFa
-              text="تغییر رمز عبور مدرس"
-              className="text-[11.5px] text-ink-3 block text-right"
-            />
-          </div>
-        </div>
-
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => {
-            setOpen((v) => !v);
-            setError("");
-            setErrorField(null);
-            setSuccess("");
-          }}
-          className="pressable min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-line bg-paper hover:border-ink px-4 py-1.5 text-[12.5px] font-bold text-ink"
-        >
-          {open ? "Close" : "Change password"}
-        </button>
-      </div>
-
-      {success && (
-        <div
-          role="status"
-          className="rounded-xl bg-teal-soft border border-teal/25 px-4 py-3 text-[12.5px] font-semibold text-teal-dark flex items-center gap-2"
-        >
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
-
-      {open &&
-        (authMode !== "authenticated" ? (
-          <div className="rounded-xl bg-amber-soft border border-amber/30 px-4 py-3 text-[12.5px] text-amber-dark leading-relaxed">
-            Changing the teacher password requires an active server session. Run{" "}
-            <code className="font-mono text-[11.5px] bg-cream px-1.5 py-0.5 rounded">
-              node server/authServer.mjs
-            </code>{" "}
-            and sign in first.
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 pt-2 border-t border-line/70" noValidate>
-            <p className="text-[12.5px] text-ink-2 leading-relaxed">
-              The new password takes effect immediately, invalidates your previous password, and signs out any other open teacher sessions.
-            </p>
-
-            <div className="grid sm:grid-cols-3 gap-3.5">
-              <PasswordField
-                id="change-current-password"
-                label="Current password"
-                value={currentPassword}
-                onChange={(v) => {
-                  setCurrentPassword(v);
-                  clearErr();
-                }}
-                autoComplete="current-password"
-                placeholder="Current password"
-                disabled={busy}
-                invalid={errorField === "current"}
-                describedBy={error ? "change-password-error" : undefined}
-              />
-              <PasswordField
-                id="change-new-password"
-                label="New password"
-                value={newPassword}
-                onChange={(v) => {
-                  setNewPassword(v);
-                  clearErr();
-                }}
-                autoComplete="new-password"
-                placeholder="Min 8 characters"
-                disabled={busy}
-                invalid={errorField === "new" || errorField === "pair"}
-                describedBy={error ? "change-password-error" : "new-password-hint"}
-              />
-              <PasswordField
-                id="change-confirm-password"
-                label="Confirm new password"
-                value={confirmPassword}
-                onChange={(v) => {
-                  setConfirmPassword(v);
-                  clearErr();
-                }}
-                autoComplete="new-password"
-                placeholder="Repeat new password"
-                disabled={busy}
-                invalid={errorField === "confirm" || errorField === "pair"}
-                describedBy={error ? "change-password-error" : undefined}
-              />
-            </div>
-
-            <p id="new-password-hint" className="text-[11.5px] text-ink-3">
-              Use at least 8 characters. Your current password is never displayed or logged.
-            </p>
-
-            {error && (
-              <div
-                id="change-password-error"
-                role="alert"
-                className="rounded-xl bg-[#FDF2EE] border border-[#E6B8A8] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#9C331B]"
-              >
-                {error}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="submit"
-                disabled={busy}
-                className="pressable min-h-[44px] rounded-full bg-ink hover:bg-teal text-white px-5 py-2 text-[13px] font-bold disabled:opacity-50"
-              >
-                {busy ? "Updating…" : "Update password"}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setCurrentPassword("");
-                  setNewPassword("");
-                  setConfirmPassword("");
-                  setError("");
-                  setErrorField(null);
-                  setOpen(false);
-                }}
-                className="pressable min-h-[44px] rounded-full border border-line bg-cream hover:border-ink text-ink-2 px-4 py-2 text-[13px] font-semibold"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        ))}
-    </div>
-  );
-}
-
 function TeacherWorkspace({
   lessonStep,
   setLessonStep,
@@ -3434,8 +2893,6 @@ function TeacherWorkspace({
   scores,
   completedSteps,
   practiceProgress,
-  authMode,
-  onLogout,
   onOpenLessonPractice,
   onExportPracticeKeyPdf,
 }: any) {
@@ -3516,15 +2973,6 @@ function TeacherWorkspace({
           >
             <FileDown className="w-3.5 h-3.5" /> Export PDFs
           </button>
-          {authMode === "authenticated" && onLogout && (
-            <button
-              type="button"
-              onClick={() => void onLogout()}
-              className="pressable min-h-[40px] inline-flex items-center gap-1.5 bg-cream border border-line hover:border-[#C94A2F] hover:text-[#C94A2F] text-ink-2 rounded-full px-4 py-2 text-[12.5px] font-bold"
-            >
-              <LogOut className="w-3.5 h-3.5" /> Sign out
-            </button>
-          )}
         </div>
       </div>
 
@@ -3975,9 +3423,6 @@ function TeacherWorkspace({
               </div>
             )}
           </div>
-
-          {/* Teacher Password Management */}
-          <TeacherPasswordManager authMode={authMode} />
         </div>
       </div>
 
