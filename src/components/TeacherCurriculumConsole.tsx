@@ -60,6 +60,7 @@ export function TeacherGrammarGuide({
   onSyncToStudentScreen,
   onOpenLessonPractice,
   onExportPracticeKeyPdf,
+  onOpenGuide,
 }: {
   selectedId: string;
   onSelectLesson: (id: string) => void;
@@ -70,6 +71,7 @@ export function TeacherGrammarGuide({
   onSyncToStudentScreen: (id: string) => void;
   onOpenLessonPractice: (id: string) => void;
   onExportPracticeKeyPdf?: () => void;
+  onOpenGuide?: () => void;
 }) {
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -349,6 +351,15 @@ export function TeacherGrammarGuide({
                 </span>
               )}
             </button>
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="pressable min-h-[38px] inline-flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber-soft/75 hover:bg-amber-soft text-amber-dark px-3.5 py-1.5 text-[12.5px] font-bold"
+              >
+                <Lightbulb className="w-3.5 h-3.5" /> Teacher Guide
+              </button>
+            )}
           </div>
         </div>
 

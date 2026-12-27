@@ -293,6 +293,19 @@ body[data-workspace="teacher"] {
   transform: scale(0.975);
 }
 
+/* Gentle, charming card elevation on hover (GPU transform only) */
+.charm-card {
+  transition:
+    transform var(--dur-ui) var(--ease-out-expo),
+    border-color var(--dur-ui) ease;
+}
+@media (hover: hover) {
+  .charm-card:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: var(--color-line-strong);
+  }
+}
+
 /* Progress ring GPU-friendly stroke transition */
 .ring-track { stroke: #DFD6C4; }
 .ring-fill {

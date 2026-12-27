@@ -66,11 +66,12 @@ import {
   TeacherPracticeInsights,
 } from "./components/PracticeSession";
 import { GrammarSlideDeck } from "./components/GrammarSlideDeck";
-import { StudioMark, EmptyStateArt } from "./components/StudioArt";
+import { StudioMark, EmptyStateArt, StageCharm } from "./components/StudioArt";
 import {
   TeacherGrammarGuide,
   TeacherSkillsGuide,
 } from "./components/TeacherCurriculumConsole";
+import { TeacherGuideHub } from "./components/TeacherGuideHub";
 import {
   studentHTML,
   teacherHTML,
@@ -1481,14 +1482,17 @@ function StudentHome({
                 className="pressable text-left bg-cream border border-line hover:border-line-strong rounded-2xl p-5 flex flex-col h-full shadow-subtle hover:-translate-y-0.5 transition-transform"
                 style={{ borderTop: `3px solid ${st.color}` }}
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span
-                    className="text-[10.5px] font-bold uppercase tracking-[0.08em]"
-                    style={{ color: st.color }}
-                  >
-                    Part {["I", "II", "III", "IV"][idx]} · {st.cefr}
-                  </span>
-                  <span className="num-tabular text-[11px] font-bold text-ink-3">
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <StageCharm stageId={st.id} className="w-7 h-7 shrink-0" />
+                    <span
+                      className="text-[10.5px] font-bold uppercase tracking-[0.08em] truncate"
+                      style={{ color: st.color }}
+                    >
+                      Part {["I", "II", "III", "IV"][idx]} · {st.cefr}
+                    </span>
+                  </div>
+                  <span className="num-tabular text-[11px] font-bold text-ink-3 shrink-0">
                     {doneCount}/{stageLessons.length}
                   </span>
                 </div>
@@ -1953,12 +1957,15 @@ function StudentGrammar({
               style={active ? undefined : { borderBottomColor: st.color + "88" }}
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span
-                  className="text-[10.5px] font-bold tracking-wide"
-                  style={{ color: active ? "#E6B664" : st.color }}
-                >
-                  {st.cefr}
-                </span>
+                <div className="flex items-center gap-2">
+                  <StageCharm stageId={st.id} className="w-6 h-6 shrink-0" />
+                  <span
+                    className="text-[10.5px] font-bold tracking-wide"
+                    style={{ color: active ? "#E6B664" : st.color }}
+                  >
+                    {st.cefr}
+                  </span>
+                </div>
                 <span className={cn("num-tabular text-[11px] font-bold", active ? "text-[#73C7B5]" : "text-teal")}>
                   {doneN}/{count} done
                 </span>
@@ -2979,7 +2986,7 @@ function TeacherWorkspace({
   onOpenLessonPractice,
   onExportPracticeKeyPdf,
 }: any) {
-  const [section, setSection] = useState<"lessons" | "day1" | "skills">("lessons");
+  const [section, setSection] = useState<"lessons" | "skills" | "day1" | "guide">("lessons");
   const [selectedGrammarId, setSelectedGrammarId] = useState<string>(
     () => (grammarId && ALL_GRAMMAR.some((g) => g.id === grammarId) ? grammarId : ALL_GRAMMAR[0].id)
   );
@@ -3080,6 +3087,7 @@ function TeacherWorkspace({
             { id: "lessons", label: `All ${ALL_GRAMMAR.length} Lessons`, fa: "همه درس‌ها", icon: Layers },
             { id: "skills", label: "Skills & Vocab", fa: "مهارت‌ها و واژگان", icon: BookOpen },
             { id: "day1", label: "Day-1 Intro", fa: "جلسه‌ی اول", icon: Presentation },
+            { id: "guide", label: "Teacher Guide", fa: "راهنمای مدرس", icon: Lightbulb },
           ] as const
         ).map((tab) => {
           const Ic = tab.icon;
@@ -3129,10 +3137,17 @@ function TeacherWorkspace({
           onSyncToStudentScreen={onSyncStudentLesson}
           onOpenLessonPractice={onOpenLessonPractice}
           onExportPracticeKeyPdf={onExportPracticeKeyPdf}
+          onOpenGuide={() => setSection("guide")}
         />
       )}
 
       {section === "skills" && <TeacherSkillsGuide />}
+
+      {section === "guide" && (
+        <TeacherGuideHub
+          onJumpToSection={(target) => setSection(target)}
+        />
+      )}
 
       {section === "day1" && (
         <div className="space-y-6">
