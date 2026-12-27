@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output (contains bundled teacher UI/scripts — do not publish directly on static hosts)
+dist/
+
+# Local teacher credentials & secrets
+server/.teacher-hash
+server/*.tmp
+.env
+.env.*
+!.env.example
+
+# Generated sample PDFs (includes private answer keys)
+sample_pdfs/
+sample_pdfs_v5/
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Browser profiles & test artifacts
+playwright-report/
+test-results/
+.cache/
+__pycache__/
+*.pyc
