@@ -66,6 +66,11 @@ import {
   TeacherPracticeInsights,
 } from "./components/PracticeSession";
 import { GrammarSlideDeck } from "./components/GrammarSlideDeck";
+import { StudioMark, EmptyStateArt } from "./components/StudioArt";
+import {
+  TeacherGrammarGuide,
+  TeacherSkillsGuide,
+} from "./components/TeacherCurriculumConsole";
 import {
   studentHTML,
   teacherHTML,
@@ -557,42 +562,170 @@ export default function App() {
         Skip to content
       </a>
 
-      {/* Compact, Focused Single-Row Header */}
-      <header className="sticky top-0 z-40 bg-cream/92 backdrop-blur-xl border-b border-line/80">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-16 flex items-center gap-2 sm:gap-3">
-          {/* Brand */}
-          <button
-            type="button"
-            onClick={() => {
-              if (!isStudentWindow) setWs("student");
-              setSub("home");
-            }}
-            className="flex items-center gap-2.5 shrink-0 text-left pressable"
-          >
-            <span className="w-9 h-9 rounded-xl bg-ink text-[#73C7B5] flex items-center justify-center font-display font-bold text-lg shadow-sm">
-              E
-            </span>
-            <span className="leading-tight hidden sm:block">
-              <span className="block font-display font-bold text-[15.5px] text-ink">
-                English Studio
+      {/* Refined Editorial Application Header */}
+      <header className="sticky top-0 z-40 bg-cream border-b border-line">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6">
+          <div className="h-[64px] flex items-center justify-between gap-3">
+            {/* Distinctive Brand Area */}
+            <button
+              type="button"
+              onClick={() => {
+                if (!isStudentWindow) setWs("student");
+                setSub("home");
+              }}
+              className="flex items-center gap-2.5 shrink-0 text-left pressable rounded-xl pr-1"
+            >
+              <StudioMark className="w-9 h-9 shrink-0" />
+              <span className="leading-tight">
+                <span className="block font-display font-bold text-[17px] text-ink tracking-[-0.025em]">
+                  English Studio
+                </span>
+                <span className="block text-[10px] text-ink-3 font-bold tracking-[0.09em] uppercase">
+                  Pre-A1 → B1
+                </span>
               </span>
-              <span className="block text-[10px] text-ink-3 font-semibold tracking-[0.08em] uppercase">
-                Tutor Workspace
-              </span>
-            </span>
-          </button>
+            </button>
 
-          {/* Workspace Switcher */}
-          {!isStudentWindow ? (
+            {/* Desktop Workspace Switcher — Underline Editorial Tabs */}
+            {!isStudentWindow ? (
+              <nav
+                aria-label="Workspaces"
+                className="hidden md:flex items-center gap-1 bg-paper border border-line/85 rounded-2xl p-1"
+              >
+                {(
+                  [
+                    {
+                      id: "student",
+                      label: "Student",
+                      fa: "دانش‌آموز",
+                      icon: MonitorPlay,
+                      activeCls: "bg-cream text-teal-dark border-teal/35 shadow-subtle",
+                      iconCls: "text-teal",
+                    },
+                    {
+                      id: "teacher",
+                      label: "Teacher",
+                      fa: "مدرس",
+                      icon: GraduationCap,
+                      activeCls: "bg-cream text-amber-dark border-amber/35 shadow-subtle",
+                      iconCls: "text-amber",
+                    },
+                    {
+                      id: "practice",
+                      label: "Practice",
+                      fa: "تمرین",
+                      icon: Target,
+                      activeCls: "bg-ink text-white border-ink shadow-subtle",
+                      iconCls: "text-[#8BD9C7]",
+                    },
+                  ] as const
+                ).map((w) => {
+                  const Ic = w.icon;
+                  const active = ws === w.id;
+                  return (
+                    <button
+                      type="button"
+                      key={w.id}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setWs(w.id)}
+                      className={cn(
+                        "pressable min-h-[38px] inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-[13px] font-bold border whitespace-nowrap transition-colors",
+                        active
+                          ? w.activeCls
+                          : "border-transparent text-ink-2 hover:text-ink hover:bg-sand/60"
+                      )}
+                    >
+                      <Ic className={cn("w-4 h-4 shrink-0", active ? w.iconCls : "text-ink-3")} />
+                      <span>{w.label}</span>
+                      <bdi
+                        dir="rtl"
+                        lang="fa"
+                        className={cn(
+                          "font-fa text-[10.5px] font-medium hidden xl:inline",
+                          active && w.id === "practice" ? "text-white/75" : "text-ink-3"
+                        )}
+                      >
+                        {w.fa}
+                      </bdi>
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 bg-teal-soft text-teal-dark border border-teal/20 rounded-full px-3.5 py-1 text-[12px] font-bold">
+                <span className="w-2 h-2 rounded-full bg-teal shrink-0" />
+                Shared Student Screen
+              </span>
+            )}
+
+            {/* Right Utility Cluster */}
+            <div className="flex items-center gap-2 shrink-0">
+              {!isStudentWindow && (
+                <span
+                  className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-3 px-2"
+                  title={
+                    syncOk
+                      ? "Dual-window BroadcastChannel sync ready"
+                      : "BroadcastChannel unavailable in this browser"
+                  }
+                >
+                  <span
+                    className={cn(
+                      "w-1.5 h-1.5 rounded-full",
+                      syncOk ? "bg-teal" : "bg-line-strong"
+                    )}
+                  />
+                  {syncOk ? "Sync" : "Solo"}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setPdfOpen(true)}
+                aria-label="Export PDFs"
+                className="pressable min-h-[40px] inline-flex items-center justify-center gap-1.5 bg-paper border border-line hover:border-ink text-ink rounded-xl px-3 sm:px-3.5 py-1.5 text-[12.5px] font-bold"
+              >
+                <FileDown className="w-4 h-4 text-teal shrink-0" />
+                <span className="hidden sm:inline">PDFs</span>
+              </button>
+              {ws === "student" && !isStudentWindow && (
+                <button
+                  type="button"
+                  onClick={enterPresent}
+                  className="pressable min-h-[40px] hidden sm:inline-flex items-center gap-1.5 bg-teal hover:bg-teal-dark text-white rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold"
+                >
+                  <Maximize className="w-3.5 h-3.5 shrink-0" />
+                  <span>Present</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Workspace Switcher Row (clean, uncramped at 360px–767px) */}
+          {!isStudentWindow && (
             <nav
-              aria-label="Workspaces"
-              className="flex items-center bg-sand/85 border border-line/70 rounded-full p-0.5 sm:p-1 mx-auto min-w-0"
+              aria-label="Workspaces mobile"
+              className="md:hidden grid grid-cols-3 gap-1 pb-2.5"
             >
               {(
                 [
-                  { id: "student", label: "Student", fa: "دانش‌آموز", icon: MonitorPlay, dot: "bg-teal" },
-                  { id: "teacher", label: "Teacher", fa: "مدرس", icon: GraduationCap, dot: "bg-amber" },
-                  { id: "practice", label: "Practice", fa: "تمرین", icon: Target, dot: "bg-ink" },
+                  {
+                    id: "student",
+                    label: "Student",
+                    icon: MonitorPlay,
+                    activeCls: "bg-teal-soft text-teal-dark border-teal/35",
+                  },
+                  {
+                    id: "teacher",
+                    label: "Teacher",
+                    icon: GraduationCap,
+                    activeCls: "bg-amber-soft text-amber-dark border-amber/35",
+                  },
+                  {
+                    id: "practice",
+                    label: "Practice",
+                    icon: Target,
+                    activeCls: "bg-ink text-white border-ink",
+                  },
                 ] as const
               ).map((w) => {
                 const Ic = w.icon;
@@ -604,87 +737,21 @@ export default function App() {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setWs(w.id)}
                     className={cn(
-                      "pressable min-h-[36px] inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-4 py-1.5 text-[12px] sm:text-[12.5px] font-bold whitespace-nowrap",
+                      "pressable min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-[12.5px] font-bold border",
                       active
-                        ? "bg-cream text-ink shadow-card"
-                        : "text-ink-2 hover:text-ink"
+                        ? w.activeCls
+                        : "bg-paper border-line/70 text-ink-2 hover:text-ink"
                     )}
                   >
-                    <span
-                      className={cn(
-                        "w-1.5 h-1.5 rounded-full shrink-0 transition-opacity hidden sm:inline-block",
-                        w.dot,
-                        active ? "opacity-100" : "opacity-30"
-                      )}
-                    />
-                    <Ic className="w-3.5 h-3.5 hidden sm:block shrink-0" />
+                    <Ic className="w-3.5 h-3.5 shrink-0" />
                     <span>{w.label}</span>
-                    <bdi
-                      dir="rtl"
-                      lang="fa"
-                      className="font-fa text-[10.5px] font-medium text-ink-3 hidden lg:inline"
-                    >
-                      {w.fa}
-                    </bdi>
                   </button>
                 );
               })}
             </nav>
-          ) : (
-            <span className="mx-auto inline-flex items-center gap-1.5 bg-teal-soft text-teal-dark rounded-full px-3 sm:px-3.5 py-1 text-[11.5px] sm:text-xs font-bold truncate">
-              <span className="w-2 h-2 rounded-full bg-teal shrink-0" />
-              Student Screen
-            </span>
           )}
-
-          {/* Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <span
-              className="hidden xl:inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-3 px-2"
-              title="Live BroadcastChannel sync with student window"
-            >
-              <span className={cn("w-2 h-2 rounded-full", syncOk ? "bg-teal" : "bg-line-strong")} />
-              {syncOk ? "Sync ready" : "Offline"}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPdfOpen(true)}
-              aria-label="Export PDFs"
-              className="pressable min-h-[38px] min-w-[38px] inline-flex items-center justify-center gap-1.5 bg-cream border border-line hover:border-ink text-ink rounded-full px-2.5 sm:px-3.5 py-1.5 text-[12.5px] font-bold"
-            >
-              <FileDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-teal" />
-              <span className="hidden sm:inline">PDFs</span>
-            </button>
-            {ws === "student" && !isStudentWindow && (
-              <button
-                type="button"
-                onClick={enterPresent}
-                className="pressable hidden sm:inline-flex items-center gap-1.5 bg-teal hover:bg-teal-dark text-white rounded-full px-3.5 py-1.5 text-[12.5px] font-bold"
-              >
-                <Maximize className="w-3.5 h-3.5" />
-                <span>Present</span>
-              </button>
-            )}
-          </div>
         </div>
       </header>
-
-      {/* Subtle Workspace Context Strip */}
-      {ws === "teacher" && (
-        <div className="bg-amber-soft border-b border-amber/20">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-3 text-[11.5px] text-amber-dark font-semibold">
-            <span className="inline-flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-              <span>Instructor workspace — open access, hidden from the shared student window</span>
-            </span>
-            {showAnswers && (
-              <span className="inline-flex items-center gap-1 bg-amber text-white rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
-                <Unlock className="w-3 h-3" /> Student answers visible
-              </span>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Main Content */}
       <main id="main-content" className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 py-6 sm:py-7">
@@ -693,6 +760,8 @@ export default function App() {
           <TeacherWorkspace
             lessonStep={lessonStep}
             setLessonStep={goToStep}
+            grammarId={grammarId}
+            setGrammarId={setGrammarId}
             showAnswers={showAnswers}
             setShowAnswers={setShowAnswers}
             notes={notes}
@@ -707,6 +776,16 @@ export default function App() {
             scores={scores}
             completedSteps={completedSteps}
             practiceProgress={practiceProgress}
+            onOpenStudentLesson={(id: string) => {
+              setGrammarId(id);
+              setSub("grammar");
+              setWs("student");
+            }}
+            onSyncStudentLesson={(id: string) => {
+              setGrammarId(id);
+              setSub("grammar");
+              broadcast({ ws: "student", sub: "grammar", grammarId: id });
+            }}
             onOpenLessonPractice={(id: string) => {
               setPracticeLessonId(id);
               setWs("practice");
@@ -2879,6 +2958,8 @@ function BuilderInner() {
 function TeacherWorkspace({
   lessonStep,
   setLessonStep,
+  grammarId,
+  setGrammarId,
   showAnswers,
   setShowAnswers,
   notes,
@@ -2893,9 +2974,21 @@ function TeacherWorkspace({
   scores,
   completedSteps,
   practiceProgress,
+  onOpenStudentLesson,
+  onSyncStudentLesson,
   onOpenLessonPractice,
   onExportPracticeKeyPdf,
 }: any) {
+  const [section, setSection] = useState<"lessons" | "day1" | "skills">("lessons");
+  const [selectedGrammarId, setSelectedGrammarId] = useState<string>(
+    () => (grammarId && ALL_GRAMMAR.some((g) => g.id === grammarId) ? grammarId : ALL_GRAMMAR[0].id)
+  );
+  useEffect(() => {
+    if (grammarId && ALL_GRAMMAR.some((g) => g.id === grammarId)) {
+      setSelectedGrammarId(grammarId);
+    }
+  }, [grammarId]);
+
   const s = FIRST_LESSON[lessonStep];
   const noteKey = `lesson-${s.step}`;
   const [noteDraft, setNoteDraft] = useState(notes[noteKey] ?? "");
@@ -2941,13 +3034,13 @@ function TeacherWorkspace({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.09em] text-amber-dark mb-1">
-            <GraduationCap className="w-4 h-4" /> Private Instructor Console
+            <GraduationCap className="w-4 h-4" /> Instructor Guide &amp; Console
           </div>
           <h1 className="font-display text-3xl sm:text-[34px] font-bold text-ink leading-tight">
             Teacher Workspace
           </h1>
           <p className="text-[14px] text-ink-2 mt-1 max-w-2xl">
-            Drive the shared student screen, toggle exercises, and read private Persian scripts and answer keys without exposing them.
+            Teach all 42 grammar lessons, guide every skill section, sync the student screen, and review answer keys from the exact same curriculum.
           </p>
         </div>
 
@@ -2976,8 +3069,75 @@ function TeacherWorkspace({
         </div>
       </div>
 
-      {/* Proportional 72-Minute Session Timeline Bar (click any segment to jump) */}
-      <div className="bg-cream border border-line/80 rounded-2xl p-4 sm:p-5">
+      {/* Unified Teacher Section Switcher */}
+      <div
+        role="tablist"
+        aria-label="Teacher workspace sections"
+        className="flex flex-wrap gap-2 border-b border-line pb-3"
+      >
+        {(
+          [
+            { id: "lessons", label: `All ${ALL_GRAMMAR.length} Lessons`, fa: "همه درس‌ها", icon: Layers },
+            { id: "skills", label: "Skills & Vocab", fa: "مهارت‌ها و واژگان", icon: BookOpen },
+            { id: "day1", label: "Day-1 Intro", fa: "جلسه‌ی اول", icon: Presentation },
+          ] as const
+        ).map((tab) => {
+          const Ic = tab.icon;
+          const active = section === tab.id;
+          return (
+            <button
+              type="button"
+              key={tab.id}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSection(tab.id)}
+              className={cn(
+                "pressable min-h-[42px] inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-bold border",
+                active
+                  ? "bg-amber text-white border-amber shadow-subtle"
+                  : "bg-cream border-line text-ink-2 hover:text-ink hover:border-ink/40"
+              )}
+            >
+              <Ic className="w-4 h-4 shrink-0" />
+              <span>{tab.label}</span>
+              <bdi
+                dir="rtl"
+                lang="fa"
+                className={cn(
+                  "font-fa text-[11px] font-medium hidden sm:inline",
+                  active ? "text-white/85" : "text-ink-3"
+                )}
+              >
+                {tab.fa}
+              </bdi>
+            </button>
+          );
+        })}
+      </div>
+
+      {section === "lessons" && (
+        <TeacherGrammarGuide
+          selectedId={selectedGrammarId}
+          onSelectLesson={(id) => {
+            setSelectedGrammarId(id);
+            if (setGrammarId) setGrammarId(id);
+          }}
+          notes={notes}
+          setNotes={setNotes}
+          practiceProgress={practiceProgress}
+          onOpenStudentLesson={onOpenStudentLesson}
+          onSyncToStudentScreen={onSyncStudentLesson}
+          onOpenLessonPractice={onOpenLessonPractice}
+          onExportPracticeKeyPdf={onExportPracticeKeyPdf}
+        />
+      )}
+
+      {section === "skills" && <TeacherSkillsGuide />}
+
+      {section === "day1" && (
+        <div className="space-y-6">
+          {/* Proportional 72-Minute Session Timeline Bar (click any segment to jump) */}
+          <div className="bg-cream border border-line/80 rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-amber-dark">
             Lesson 1 pacing timeline
@@ -3425,6 +3585,8 @@ function TeacherWorkspace({
           </div>
         </div>
       </div>
+        </div>
+      )}
 
       {/* Private 42-Lesson Practice Insights & Answer Keys */}
       {practiceProgress && onOpenLessonPractice && (
@@ -4117,9 +4279,7 @@ function QuizRunner({ quiz, onExit, onScore }: any) {
 function EmptyState({ title, fa, onReset }: { title: string; fa: string; onReset?: () => void }) {
   return (
     <div className="bg-cream border border-dashed border-line-strong rounded-2xl py-12 px-6 text-center">
-      <div className="w-11 h-11 rounded-2xl bg-sand text-ink-3 mx-auto flex items-center justify-center mb-3">
-        <Search className="w-5 h-5" />
-      </div>
+      <EmptyStateArt className="w-16 h-16 mx-auto mb-3" />
       <p className="font-bold text-ink">{title}</p>
       <BidiFa as="p" text={fa} className="text-[13px] text-ink-3 mt-1 block text-center" />
       {onReset && (

@@ -16,6 +16,7 @@ import { GRAMMAR_TABLES } from "../data/pedagogy";
 import { PRACTICE_PACKS } from "../data/practice";
 import { STAGE_OF, GRAMMAR_DISPLAY_INDEX as LESSON_NUM } from "../data/helpers";
 import { AudioBtn } from "./Exercises";
+import { CelebrationBadge } from "./StudioArt";
 import { BidiEn, BidiFa, hasPersian } from "../utils/bidi";
 import { cn } from "../utils/cn";
 
@@ -488,10 +489,13 @@ export function GrammarSlideDeck({
           {/* SLIDE 6: Completion & Next Lesson */}
           {current.id === "finish" && (
             <div className="space-y-5 flex-1 flex flex-col justify-center">
-              <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#73C7B5]">
-                  Lesson {lessonNum} summary
-                </span>
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <CelebrationBadge className="w-11 h-11 shrink-0" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8BD9C7]">
+                    Lesson {lessonNum} summary
+                  </span>
+                </div>
                 <h3 className="font-display text-3xl sm:text-[34px] font-bold text-white leading-tight">
                   {done ? "Lesson completed." : "Ready to mark complete?"}
                 </h3>
